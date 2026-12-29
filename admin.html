@@ -43,6 +43,12 @@ label{font-size:13px;font-weight:700;display:block;margin:0 0 6px}
 .empty{text-align:center;color:var(--mut);padding:34px 10px;font-size:14.5px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:13px;font-weight:600;font-size:14px;transition:.3s;z-index:99;box-shadow:0 12px 30px #0004}
 .toast.show{transform:translateX(-50%)}
+.bell{position:relative}.bell .badge{position:absolute;top:-7px;right:-7px;background:var(--brand2);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;display:none}
+tr.neworder{background:#fff0f7;box-shadow:inset 4px 0 var(--brand2);animation:flash 1.2s ease 3}
+@keyframes flash{50%{background:#ffd6ec}}
+.newtag{background:var(--brand2);color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px}
+.ordertoast{position:fixed;top:18px;right:18px;z-index:120;background:#fff;border:1.5px solid var(--brand2);border-left:6px solid var(--brand2);border-radius:16px;padding:16px 18px;box-shadow:0 16px 40px #7a103f33;max-width:340px;cursor:pointer;animation:slidein .35s}
+@keyframes slidein{from{transform:translateX(120%)}}
 .modal{position:fixed;inset:0;background:#1c142099;display:none;place-items:center;z-index:50;padding:16px}
 .modal.open{display:grid}.modal .box{background:#fff;border-radius:20px;padding:24px;width:min(640px,100%);max-height:90vh;overflow:auto}
 .modal .box h2{margin-bottom:16px;font-size:19px}
@@ -71,7 +77,7 @@ table{font-size:13px}.hideM{display:none}}
 </aside>
 <main>
  <div class="top"><div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Welcome back — here is your shop at a glance.</p></div>
- <div style="display:flex;gap:10px"><a class="btn ghost" href="index.html" target="_blank">🌐 View Website</a><button class="btn" onclick="openProduct()">+ Add Product</button></div></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost bell" id="bellBtn" onclick="enableNotify()">🔔 Enable Order Alerts<span class="badge" id="bellBadge"></span></button><a class="btn ghost" href="index.html" target="_blank">🌐 View Website</a><button class="btn" onclick="openProduct()">+ Add Product</button></div></div>
 
  <section class="page on" id="p-dash">
   <div class="cards">
@@ -200,7 +206,7 @@ const saveProducts=()=>localStorage.setItem('rongin-products',JSON.stringify(PRO
 const SET_DEF={delIn:60,delOut:120,free:2000,wa:'8801323579979'};
 const getSettings=()=>Object.assign({},SET_DEF,(()=>{try{return JSON.parse(localStorage.getItem('rongin-settings')||'{}');}catch(e){return{};}})());
 const TITLES={dash:['Dashboard','Welcome back — here is your shop at a glance.'],orders:['Orders','Confirm, ship and deliver customer orders.'],products:['Products','Add, edit and manage your catalogue.'],pos:['POS Connect','Sync with Super Shop POS software.'],settings:['Settings','Delivery, WhatsApp and backup.']};
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('p-'+p).classList.add('on');
+function go(p){if(p==='orders'){/* keep highlight until viewed */ setTimeout(()=>{unreadOrders.clear();saveUnread();updateBell();renderOrders();},4000);}document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('p-'+p).classList.add('on');
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
  $('pageTitle').textContent=TITLES[p][0];$('pageSub').textContent=TITLES[p][1];renderAll();}
 const pillCls=s=>({'New Order':'new','Confirmed':'conf','Shipped':'ship','Delivered':'del','Cancelled':'can'}[s]||'new');
@@ -231,7 +237,7 @@ function renderOrders(){
  const orders=getOrders();
  const rows=orders.map((o,i)=>({o,i})).filter(({o})=>(!f||o.status===f)&&(!q||JSON.stringify(o).toLowerCase().includes(q)));
  $('orderTable').innerHTML=rows.length?'<table><tr><th>Order / Date</th><th>Customer</th><th class="hideM">Items</th><th>Total</th><th>Status</th><th></th></tr>'
-  +rows.map(({o,i})=>'<tr><td><b>'+esc(o.no||'')+'</b><br><small>'+esc(o.date||'')+'</small></td>'
+  +rows.map(({o,i})=>'<tr class="'+(unreadOrders.has(o.no)?'neworder':'')+'"><td><b>'+esc(o.no||'')+'</b>'+(unreadOrders.has(o.no)?'<span class="newtag">NEW</span>':'')+'<br><small>'+esc(o.date||'')+'</small></td>'
    +'<td>'+esc(o.name)+'<br><small>'+esc(o.phone)+'<br>'+esc(o.addr||'')+'</small></td>'
    +'<td class="hideM">'+esc(o.itemsText||'')+(o.note?'<br><small>📝 '+esc(o.note)+'</small>':'')+'</td>'
    +'<td><b>'+tk(o.total)+'</b><br><small>'+esc(o.area||'')+'</small></td>'
@@ -367,7 +373,56 @@ function renderApiPanel(){const cfg=getApiCfg();const inp=$('apiLink');
  const e=$('apiStatus');if(e&&cfg&&!e.textContent)
   e.textContent='🔗 Connected to POS shop '+cfg.shopCode+(cfg.lastSyncAt?' · last sync '+new Date(cfg.lastSyncAt).toLocaleString('en-GB'):'');}
 
+
+/* ===== Order notification system ===== */
+const unreadOrders=new Set(JSON.parse(localStorage.getItem('rongin-unread')||'[]'));
+const seenOrders=new Set(JSON.parse(localStorage.getItem('rongin-seen-orders')||'[]'));
+let notifyReady=false,titleTimer=null;const baseTitle=document.title;
+function saveUnread(){localStorage.setItem('rongin-unread',JSON.stringify([...unreadOrders]));}
+function saveSeen(){localStorage.setItem('rongin-seen-orders',JSON.stringify([...seenOrders].slice(-500)));}
+function updateBell(){const b=$('bellBadge'),btn=$('bellBtn');if(!b)return;
+ b.style.display=unreadOrders.size?'':'none';b.textContent=unreadOrders.size;
+ if(btn)btn.firstChild.textContent=('Notification' in window&&Notification.permission==='granted')?'🔔 Order Alerts ON ':'🔔 Enable Order Alerts ';}
+function beep(){try{const C=new (window.AudioContext||window.webkitAudioContext)();
+ [880,1174,1568].forEach((f,i)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.type='sine';
+  g.gain.setValueAtTime(.0001,C.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.25,C.currentTime+i*.16+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+i*.16+.15);o.connect(g);g.connect(C.destination);
+  o.start(C.currentTime+i*.16);o.stop(C.currentTime+i*.16+.16);});}catch(e){}}
+async function enableNotify(){beep();
+ if(!('Notification' in window)){toast('This browser does not support push notifications — sound + toast alerts are ON.');return;}
+ const perm=await Notification.requestPermission();updateBell();
+ toast(perm==='granted'?'🔔 Order notifications ON — new orders will alert you here.':'Notification permission not granted — sound + toast alerts still work.');
+ if(perm==='granted')new Notification('Rongin Fashion',{body:'Order alerts are ON. New orders will appear here.',icon:'img-cloth-shirt.jpg'});}
+function flashTitle(n){clearInterval(titleTimer);let on=false;
+ titleTimer=setInterval(()=>{document.title=on?baseTitle:'🔔 ('+n+') New Order! — Rongin Fashion';on=!on;},900);
+ setTimeout(()=>{clearInterval(titleTimer);document.title=baseTitle;},20000);}
+function alertNewOrder(o){unreadOrders.add(o.no);saveUnread();updateBell();beep();flashTitle(unreadOrders.size);
+ const d=document.createElement('div');d.className='ordertoast';
+ d.innerHTML='<b>🔔 New Order '+esc(o.no)+'</b><br>'+esc(o.name||'')+' · '+esc(o.phone||'')+'<br><b>'+tk(o.total)+'</b> (COD)<br><small style="color:var(--mut)">Click to view orders</small>';
+ d.onclick=()=>{go('orders');d.remove();};document.body.appendChild(d);setTimeout(()=>d.remove(),12000);
+ if('Notification' in window&&Notification.permission==='granted'){
+  const n=new Notification('🔔 New Order — Rongin Fashion',{body:o.no+' · '+(o.name||'')+' · '+tk(o.total)+' COD',icon:'img-cloth-shirt.jpg',tag:o.no,requireInteraction:true});
+  n.onclick=()=>{window.focus();go('orders');n.close();};}
+ renderAll();}
+function checkLocalOrders(){const orders=getOrders();let fresh=[];
+ orders.forEach(o=>{if(o.no&&!seenOrders.has(o.no)){seenOrders.add(o.no);if(notifyReady)fresh.push(o);}});
+ saveSeen();fresh.forEach(alertNewOrder);}
+async function pollApiOrders(){const cfg=getApiCfg();if(!cfg)return;
+ try{const url=cfg.baseUrl+'?action=orders&shop='+encodeURIComponent(cfg.shopCode)+'&key='+encodeURIComponent(cfg.apiKey);
+  const res=await (await fetch(url)).json();if(!res||!res.ok||!Array.isArray(res.orders))return;
+  const local=getOrders(),known=new Set(local.map(o=>o.no));let added=[];
+  res.orders.forEach(x=>{if(!x.orderNo||known.has(x.orderNo))return;
+   const c=x.customer||{};const o={no:x.orderNo,date:x.date||x.receivedAt||'',name:c.name||'',phone:c.phone||'',addr:c.address||'',
+    area:x.area||'',items:x.items||[],itemsText:(x.items||[]).map(i=>i.name+' x'+i.qty).join(', '),
+    sub:x.subtotal,del:x.deliveryCharge,total:x.total,status:'New Order',note:x.note||''};
+   local.unshift(o);added.push(o);});
+  if(added.length){setOrders(local);added.forEach(o=>{seenOrders.add(o.no);});saveSeen();
+   if(notifyReady)added.forEach(alertNewOrder);else renderAll();}
+ }catch(e){}}
+window.addEventListener('storage',e=>{if(e.key==='rongin-orders')checkLocalOrders();});
+
 function renderAll(){renderDash();renderOrders();renderProducts();renderSettings();posShowPayload();renderApiPanel();}
-renderAll();
-if(getApiCfg())syncFromApi(false);
+renderAll();updateBell();checkLocalOrders();notifyReady=true;
+if(getApiCfg()){syncFromApi(false);pollApiOrders();}
+setInterval(()=>{checkLocalOrders();pollApiOrders();},20000);
 </script></body></html>
