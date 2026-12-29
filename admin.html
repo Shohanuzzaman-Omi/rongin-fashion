@@ -104,7 +104,20 @@ table{font-size:13px}.hideM{display:none}}
 
  <section class="page" id="p-pos">
   <div class="panel"><h2>POS Connect — Super Shop POS</h2>
-   <p style="color:var(--mut);font-size:14px;margin-bottom:18px">Export products and orders in POS-ready format, and import stock back from the POS so website stock stays correct. Data moves by file (JSON) — no server needed.</p>
+   <div style="border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px;background:#fdf7fb">
+    <h3 style="margin-bottom:8px">🔗 POS API Link — Automatic Sync</h3>
+    <p style="color:var(--mut);font-size:14px;margin-bottom:12px">In Super Shop POS open <b>Online Sales → Website API</b>, copy your shop's API link and paste it here once. POS products then import automatically, and every new product, price or stock change in the POS updates this website on its own. Website orders are sent back to the POS automatically.</p>
+    <label>POS API Link</label>
+    <input id="apiLink" placeholder="https://script.google.com/macros/s/…/exec?shop=YOURSHOP&key=SSP-…">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+     <button class="btn" onclick="connectApi()">🔗 Connect &amp; Sync Products</button>
+     <button class="btn ghost" onclick="syncFromApi(true)">🔄 Sync Now</button>
+     <button class="btn ghost" onclick="disconnectApi()">Disconnect</button>
+    </div>
+    <p id="apiStatus" style="font-weight:600;font-size:13.5px;margin-top:12px;color:var(--mut)"></p>
+   </div>
+   <h3 style="margin-bottom:8px">Manual File Bridge (backup)</h3>
+   <p style="color:var(--mut);font-size:14px;margin-bottom:18px">Export products and orders in POS-ready format, and import stock back from the POS so website stock stays correct. Use this only if the API is not connected yet.</p>
    <div class="grid2">
     <button class="btn ghost" onclick="posExportProducts()">⬇️ Export Products for POS</button>
     <button class="btn ghost" onclick="posExportOrders()">⬇️ Export Orders for POS</button>
@@ -296,6 +309,65 @@ function restore(input){posReadFile(input,data=>{if(!data||!Array.isArray(data.p
  PRODUCTS=data.products;saveProducts();if(Array.isArray(data.orders))setOrders(data.orders);
  if(data.settings)localStorage.setItem('rongin-settings',JSON.stringify(data.settings));
  renderAll();toast('Backup restored.');});}
-function renderAll(){renderDash();renderOrders();renderProducts();renderSettings();posShowPayload();}
+
+/* POS API sync (v178): paste the shop API link from Super Shop POS
+   (Online Sales -> Website API). Products auto-import from the POS;
+   the storefront reads the same saved link and pushes orders back. */
+function parseApiLink(link){const m=String(link||'').trim().match(/^(https?:\/\/[^\s?#]+)(?:\?([^\s#]*))?/);
+ if(!m)return null;const q={};String(m[2]||'').split('&').forEach(part=>{const kv=part.split('=');
+  if(kv[0])q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||'').replace(/\+/g,' '));});
+ const shop=(q.shop||q.shopCode||'').toUpperCase(),key=q.key||q.apiKey||'';
+ return (m[1]&&shop&&key)?{baseUrl:m[1],shopCode:shop,apiKey:key,link:String(link).trim()}:null;}
+const getApiCfg=()=>{try{return JSON.parse(localStorage.getItem('rongin-api')||'null');}catch(e){return null;}};
+function apiStatus(m,ok){const e=$('apiStatus');if(e){e.textContent=m;e.style.color=ok===false?'var(--bad)':'var(--ok)';}toast(m);}
+function mapApiCategory(c,fallback){const t=String(c||'').toLowerCase();
+ if(/women|ladies|female|saree|kurti/.test(t))return 'women';
+ if(/kid|child|baby/.test(t))return 'kids';
+ if(/men|male|shirt|tee/.test(t))return 'men';
+ return fallback||'men';}
+function mergeApiProducts(list){
+ if(!Array.isArray(list)||!list.length)return 0;
+ const byPos={},bySku={},byName={};
+ PRODUCTS.forEach(p=>{if(p.posId)byPos[p.posId]=p;if(p.sku)bySku[p.sku]=p;byName[String(p.name).toLowerCase()]=p;});
+ let nextId=PRODUCTS.reduce((m,p)=>Math.max(m,p.id),0)+1;
+ const merged=list.filter(x=>x&&(x.name||x.nameBn)).map(x=>{
+  const ex=byPos[String(x.id)]||(x.sku&&bySku[x.sku])||byName[String(x.name||x.nameBn).toLowerCase()]||null;
+  const base=ex||{id:nextId++,emoji:'👕',rate:4.8,fabric:'—',fit:'Regular Fit',colors:['#e0218a','#16121f'],desc:'',img:'img-cloth-tee.jpg',sizes:['M','L','XL'],cat:'men'};
+  return Object.assign({},base,{posId:String(x.id||''),sku:x.sku||base.sku||'',
+   name:x.name||x.nameBn,price:+x.price||base.price,old:+x.oldPrice||0,
+   stock:Math.max(0,+x.stock||0),cat:mapApiCategory(x.category,base.cat),
+   img:x.image||base.img,desc:x.desc||base.desc||x.name||x.nameBn,
+   sizes:(x.sizes&&x.sizes.length)?x.sizes:(base.sizes||['M','L','XL'])});});
+ if(!merged.length)return 0;
+ PRODUCTS=merged;saveProducts();return merged.length;}
+async function syncFromApi(manual){
+ const cfg=getApiCfg();
+ if(!cfg){if(manual)apiStatus('Paste your POS API link first.',false);return false;}
+ try{
+  const url=cfg.baseUrl+'?action=products&shop='+encodeURIComponent(cfg.shopCode)+'&key='+encodeURIComponent(cfg.apiKey);
+  const res=await (await fetch(url)).json();
+  if(!res||!res.ok)throw new Error((res&&res.error)||'sync failed');
+  const n=mergeApiProducts(res.products);
+  cfg.lastSyncAt=new Date().toISOString();localStorage.setItem('rongin-api',JSON.stringify(cfg));
+  renderAll();renderApiPanel();
+  if(manual||n)apiStatus(n?('✅ Synced '+n+' products from POS ('+cfg.shopCode+').')
+   :'Connected, but the POS has no published products yet — publish products in POS Online Sales → Website API.',!!n);
+  return true;
+ }catch(e){apiStatus('⚠️ Sync failed: '+e.message+' — check the API link and backend deploy.',false);return false;}}
+function connectApi(){
+ const cfg=parseApiLink($('apiLink').value);
+ if(!cfg){apiStatus('That API link does not look right — copy it again from POS Online Sales → Website API.',false);return;}
+ localStorage.setItem('rongin-api',JSON.stringify(cfg));
+ apiStatus('Connecting to POS shop '+cfg.shopCode+'…');
+ syncFromApi(true);}
+function disconnectApi(){localStorage.removeItem('rongin-api');renderApiPanel();
+ apiStatus('API disconnected. Products already imported stay on the website.');}
+function renderApiPanel(){const cfg=getApiCfg();const inp=$('apiLink');
+ if(inp&&cfg&&document.activeElement!==inp)inp.value=cfg.link||'';
+ const e=$('apiStatus');if(e&&cfg&&!e.textContent)
+  e.textContent='🔗 Connected to POS shop '+cfg.shopCode+(cfg.lastSyncAt?' · last sync '+new Date(cfg.lastSyncAt).toLocaleString('en-GB'):'');}
+
+function renderAll(){renderDash();renderOrders();renderProducts();renderSettings();posShowPayload();renderApiPanel();}
 renderAll();
+if(getApiCfg())syncFromApi(false);
 </script></body></html>
