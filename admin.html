@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rongin Fashion — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#7a103f;--brand2:#e0218a;--ink:#1c1420;--mut:#7a7285;--bg:#f6f3f7;--card:#fff;--line:#ece4ee;--ok:#0a7d4f;--warn:#b45309;--bad:#c81e3a;--blue:#1d4ed8}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:linear-gradient(180deg,#2a0a1c,#4a0e2c 55%,#7a103f);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;gap:12px;align-items:center;padding:4px 8px 20px;border-bottom:1px solid #ffffff22;margin-bottom:16px}
+.logo .mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--brand2),#ff7ab8);display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:24px;font-weight:800}
+.logo b{font-size:17px;display:block}.logo span{font-size:11px;letter-spacing:.14em;opacity:.75}
+.nav button{width:100%;display:flex;gap:11px;align-items:center;background:none;border:0;color:#ffffffd9;padding:12px 14px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:left}
+.nav button:hover{background:#ffffff14}.nav button.on{background:#fff;color:var(--brand)}
+.nav .badge{margin-left:auto;background:var(--brand2);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
+.side .foot{margin-top:auto;font-size:12px;opacity:.8;padding:10px 8px;border-top:1px solid #ffffff22}
+.side .foot a{text-decoration:underline}
+main{flex:1;padding:26px;min-width:0;max-width:1280px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:26px;font-weight:800}.top p{color:var(--mut);font-size:13.5px;margin-top:3px}
+.btn{background:var(--brand);color:#fff;border:0;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;display:inline-block}
+.btn:hover{background:#5e0c30}.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}.btn.danger{background:#fde8ec;color:var(--bad)}
+.page{display:none}.page.on{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 20px #7a103f0d}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px #7a103f0d;overflow-x:auto}
+.panel h2{font-size:17px;margin-bottom:14px}.panel h2 small{color:var(--mut);font-weight:500;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pimg{width:48px;height:48px;border-radius:11px;object-fit:cover;background:#f3e8ef}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.new{background:#fde8f3;color:var(--brand)}.pill.conf{background:#e3ecfd;color:var(--blue)}.pill.ship{background:#fff3d6;color:var(--warn)}.pill.del{background:#dcf5e9;color:var(--ok)}.pill.can{background:#fde8ec;color:var(--bad)}
+.low{color:var(--bad);font-weight:800}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-family:inherit;font-size:14.5px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px #e0218a22}
+label{font-size:13px;font-weight:700;display:block;margin:0 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{width:auto;flex:1;min-width:160px}
+.empty{text-align:center;color:var(--mut);padding:34px 10px;font-size:14.5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:13px;font-weight:600;font-size:14px;transition:.3s;z-index:99;box-shadow:0 12px 30px #0004}
+.toast.show{transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:#1c142099;display:none;place-items:center;z-index:50;padding:16px}
+.modal.open{display:grid}.modal .box{background:#fff;border-radius:20px;padding:24px;width:min(640px,100%);max-height:90vh;overflow:auto}
+.modal .box h2{margin-bottom:16px;font-size:19px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+.bar{flex:1;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:8px 8px 3px 3px;min-height:4px;position:relative}
+.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}
+.side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px}
+.logo{border:0;margin:0;padding:0}.nav{display:flex;flex-wrap:wrap;gap:4px}.nav button{width:auto;padding:9px 12px;font-size:13px}
+.layout{flex-direction:column}main{padding:16px}.side .foot{display:none}
+table{font-size:13px}.hideM{display:none}}
+@media print{body>*{display:none}#invoice{display:block!important}}
+#invoice{display:none;padding:30px;font-family:Inter,sans-serif;color:#111}
+</style></head><body>
+<div class="layout">
+<aside class="side">
+ <div class="logo"><div class="mark">R</div><div><b>Rongin Fashion</b><span>ADMIN PANEL</span></div></div>
+ <nav class="nav">
+  <button data-p="dash" class="on" onclick="go('dash')">📊 Dashboard</button>
+  <button data-p="orders" onclick="go('orders')">📦 Orders <span class="badge" id="navNew" style="display:none"></span></button>
+  <button data-p="products" onclick="go('products')">👗 Products</button>
+  <button data-p="pos" onclick="go('pos')">🛒 POS Connect</button>
+  <button data-p="settings" onclick="go('settings')">⚙️ Settings</button>
+ </nav>
+ <div class="foot">Storefront: <a href="index.html" target="_blank">View Website ↗</a><br><br>Data is saved in this browser and shared with the website.</div>
+</aside>
+<main>
+ <div class="top"><div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Welcome back — here is your shop at a glance.</p></div>
+ <div style="display:flex;gap:10px"><a class="btn ghost" href="index.html" target="_blank">🌐 View Website</a><button class="btn" onclick="openProduct()">+ Add Product</button></div></div>
+
+ <section class="page on" id="p-dash">
+  <div class="cards">
+   <div class="stat"><div class="ic" style="background:#fde8f3">📦</div><b id="sToday">0</b><span>Today's Orders</span></div>
+   <div class="stat"><div class="ic" style="background:#dcf5e9">💰</div><b id="sSales">৳0</b><span>Total Sales (confirmed onwards)</span></div>
+   <div class="stat"><div class="ic" style="background:#fff3d6">⏳</div><b id="sPending">0</b><span>Pending Orders</span></div>
+   <div class="stat"><div class="ic" style="background:#fde8ec">⚠️</div><b id="sLow">0</b><span>Low Stock Products</span></div>
+  </div>
+  <div class="panel"><h2>Sales — Last 7 Days</h2><div class="bars" id="chart" style="margin-bottom:26px"></div></div>
+  <div class="grid2">
+   <div class="panel"><h2>Recent Orders</h2><div id="recentOrders"></div></div>
+   <div class="panel"><h2>Low Stock Alert <small>(5 or fewer)</small></h2><div id="lowList"></div></div>
+  </div>
+ </section>
+
+ <section class="page" id="p-orders">
+  <div class="panel"><div class="toolbar">
+   <input id="oSearch" placeholder="🔍 Search by order no, name or phone…" oninput="renderOrders()">
+   <select id="oFilter" onchange="renderOrders()"><option value="">All Status</option><option>New Order</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select>
+  </div><div id="orderTable"></div></div>
+ </section>
+
+ <section class="page" id="p-products">
+  <div class="panel"><div class="toolbar">
+   <input id="pSearch" placeholder="🔍 Search products…" oninput="renderProducts()">
+   <select id="pCat" onchange="renderProducts()"><option value="">All Categories</option><option value="men">Men</option><option value="women">Women</option><option value="kids">Kids</option></select>
+   <button class="btn" onclick="openProduct()">+ Add Product</button>
+  </div><div id="productTable"></div></div>
+ </section>
+
+ <section class="page" id="p-pos">
+  <div class="panel"><h2>POS Connect — Super Shop POS</h2>
+   <p style="color:var(--mut);font-size:14px;margin-bottom:18px">Export products and orders in POS-ready format, and import stock back from the POS so website stock stays correct. Data moves by file (JSON) — no server needed.</p>
+   <div class="grid2">
+    <button class="btn ghost" onclick="posExportProducts()">⬇️ Export Products for POS</button>
+    <button class="btn ghost" onclick="posExportOrders()">⬇️ Export Orders for POS</button>
+    <label class="btn ghost" style="text-align:center;margin:0">⬆️ Import Stock from POS<input type="file" accept=".json" hidden onchange="posImportStock(this)"></label>
+    <label class="btn ghost" style="text-align:center;margin:0">⬆️ Import Products from POS<input type="file" accept=".json" hidden onchange="posImportProducts(this)"></label>
+   </div>
+   <h2 style="margin-top:24px">Latest Order — POS Payload</h2>
+   <textarea id="posPayload" rows="9" readonly placeholder="Place an order and its POS-ready data will appear here."></textarea>
+   <button class="btn sm" style="margin-top:10px" onclick="posCopyPayload()">📋 Copy Payload</button>
+   <p id="posStatus" style="color:var(--ok);font-weight:600;font-size:13.5px;margin-top:10px"></p>
+  </div>
+ </section>
+
+ <section class="page" id="p-settings">
+  <div class="panel"><h2>Shop Settings</h2>
+   <div class="grid2">
+    <div><label>Delivery Charge — Inside Dhaka (৳)</label><input id="setDelIn" type="number" min="0"></div>
+    <div><label>Delivery Charge — Outside Dhaka (৳)</label><input id="setDelOut" type="number" min="0"></div>
+    <div><label>Free Delivery Threshold (৳)</label><input id="setFree" type="number" min="0"></div>
+    <div><label>WhatsApp Number (orders)</label><input id="setWA" placeholder="8801XXXXXXXXX"></div>
+   </div>
+   <button class="btn" style="margin-top:18px" onclick="saveSettings()">💾 Save Settings</button>
+   <p style="color:var(--mut);font-size:13px;margin-top:12px">Saved settings apply on the website immediately (same browser).</p>
+  </div>
+  <div class="panel"><h2>Backup</h2>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn ghost" onclick="backup()">⬇️ Download Full Backup (JSON)</button>
+    <label class="btn ghost" style="margin:0">⬆️ Restore Backup<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+   </div>
+  </div>
+ </section>
+</main></div>
+
+<div class="modal" id="pModal"><div class="box">
+ <h2 id="pModalTitle">Add Product</h2>
+ <input type="hidden" id="f-id">
+ <div class="grid2">
+  <div><label>Product Name *</label><input id="f-name"></div>
+  <div><label>Category</label><select id="f-cat"><option value="men">Men</option><option value="women">Women</option><option value="kids">Kids</option></select></div>
+  <div><label>Price (৳) *</label><input id="f-price" type="number" min="1"></div>
+  <div><label>Old Price (৳)</label><input id="f-old" type="number" min="0"></div>
+  <div><label>Stock</label><input id="f-stock" type="number" min="0"></div>
+  <div><label>Sizes (comma separated)</label><input id="f-sizes" placeholder="M,L,XL,XXL"></div>
+ </div>
+ <div style="margin-top:14px"><label>Image URL / file name</label><input id="f-img" placeholder="img-cloth-shirt.jpg or https://…">
+ <img id="f-preview" style="width:90px;height:90px;object-fit:cover;border-radius:12px;margin-top:10px;display:none"></div>
+ <div style="margin-top:14px"><label>Description</label><textarea id="f-desc" rows="2"></textarea></div>
+ <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+  <button class="btn ghost" onclick="closeProduct()">Cancel</button>
+  <button class="btn" onclick="saveProduct()">💾 Save Product</button>
+ </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div id="invoice"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tk=n=>'৳'+Number(n||0).toLocaleString('en-IN');
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+const SEED=[
+{id:1,name:"Oxford Formal Shirt",desc:"Crease-resistant fabric for office and occasions, smart fit.",price:1150,old:1500,cat:"men",emoji:"👔",rate:4.8,img:"img-cloth-shirt.jpg",fabric:"Oxford Cotton",fit:"Slim Fit",colors:["#7fb3d5","#ffffff","#2c3e50"],sizes:["M","L","XL","XXL"],stock:18},
+{id:2,name:"Graphic T-Shirt",desc:"180 GSM cotton, print will not crack, comfortable in heat.",price:550,old:750,cat:"men",emoji:"🎨",rate:4.7,img:"img-cloth-graphictee.jpg",fabric:"180 GSM Cotton",fit:"Regular Fit",colors:["#e8dcc8","#16121f","#e0218a"],sizes:["M","L","XL","XXL"],stock:25},
+{id:3,name:"Premium Plain T-Shirt",desc:"Soft combed cotton, the perfect everyday basic.",price:450,old:600,cat:"men",emoji:"👕",rate:4.8,img:"img-cloth-tee.jpg",fabric:"Combed Cotton",fit:"Regular Fit",colors:["#ffffff","#16121f","#00b3a6"],sizes:["M","L","XL"],stock:30},
+{id:4,name:"Jamdani-Style Saree",desc:"Traditional weave for festive looks, blouse piece included.",price:2850,old:3800,cat:"women",emoji:"🥻",rate:4.9,img:"img-cloth-saree.jpg",fabric:"Half-Silk Jamdani",fit:"12 Haat",colors:["#4a235a","#b03a2e","#117a65"],sizes:["Free Size"],stock:8},
+{id:5,name:"Georgette Three-Piece Set",desc:"Eid and occasion outfit with embroidered dupatta.",price:2250,old:2900,cat:"women",emoji:"👗",rate:4.9,img:"img-cloth-threepiece.jpg",fabric:"Georgette + Embroidery",fit:"Regular Fit",colors:["#d5f0e8","#f9e2e2","#fdebd0"],sizes:["M","L","XL"],stock:12},
+{id:6,name:"Cotton Kurti — Maroon",desc:"Comfortable in heat, light and elegant for everyday wear.",price:950,old:1250,cat:"women",emoji:"🌸",rate:4.8,img:"img-cloth-kurti.jpg",fabric:"Premium Cotton",fit:"A-Line",colors:["#7b1e3b","#117a65","#2e4057"],sizes:["M","L","XL","XXL"],stock:20},
+{id:7,name:"Kids Party Set (Boys)",desc:"Cardigan + shorts, for birthdays and Eid. Ages 3–8.",price:1050,old:1350,cat:"kids",emoji:"🧒",rate:4.8,img:"img-cloth-kidsboy.jpg",fabric:"Soft Knit Cotton",fit:"Regular",colors:["#1b2a6b","#7b1e3b"],sizes:["3–4 Years","5–6 Years","7–8 Years"],stock:15},
+{id:8,name:"Kids Frock Top (Girls)",desc:"Soft lining, gentle on skin. Ages 3–8.",price:850,old:1100,cat:"kids",emoji:"🎀",rate:4.8,img:"img-cloth-kidsgirl.jpg",fabric:"Cotton Blend",fit:"Regular",colors:["#ffffff","#f9e2e2"],sizes:["3–4 Years","5–6 Years","7–8 Years"],stock:15},
+{id:9,name:"Basic T-Shirt Combo (3 pcs)",desc:"Three-colour pack — sorted for the whole week.",price:1190,old:1650,cat:"men",emoji:"👕",rate:4.7,img:"img-cloth-foldedtee.jpg",fabric:"160 GSM Cotton",fit:"Regular Fit",colors:["#b03a2e","#16121f","#f4d03f"],sizes:["M","L","XL"],stock:22},
+{id:10,name:"Winter Sweatshirt",desc:"Fleece lining inside, warm comfort on winter mornings.",price:1250,old:1600,cat:"men",emoji:"🧥",rate:4.8,img:"img-cloth-sweatshirt.jpg",fabric:"Fleece Cotton",fit:"Relaxed",colors:["#ffffff","#808b96","#2c3e50"],sizes:["M","L","XL","XXL"],stock:14},
+{id:11,name:"Party Gown — Red",desc:"Flowing gown for weddings and occasions.",price:3450,old:4500,cat:"women",emoji:"👑",rate:4.9,img:"img-cloth-gown.jpg",fabric:"Chiffon",fit:"Flared",colors:["#c0392b","#4a235a"],sizes:["M","L","XL"],stock:6},
+{id:12,name:"Knit Poncho Top",desc:"Stylish layer for light winter, fits all sizes.",price:1350,old:1750,cat:"women",emoji:"🧶",rate:4.7,img:"img-cloth-poncho.jpg",fabric:"Knit Wool Blend",fit:"Free Size",colors:["#e8dcc8","#7b1e3b"],sizes:["Free Size"],stock:10}];
+let PRODUCTS=SEED.slice();
+try{const s=JSON.parse(localStorage.getItem('rongin-products')||'null');if(Array.isArray(s)&&s.length)PRODUCTS=s;}catch(e){}
+const getOrders=()=>{try{return JSON.parse(localStorage.getItem('rongin-orders')||'[]');}catch(e){return[];}};
+const setOrders=o=>localStorage.setItem('rongin-orders',JSON.stringify(o));
+const saveProducts=()=>localStorage.setItem('rongin-products',JSON.stringify(PRODUCTS));
+const SET_DEF={delIn:60,delOut:120,free:2000,wa:'8801323579979'};
+const getSettings=()=>Object.assign({},SET_DEF,(()=>{try{return JSON.parse(localStorage.getItem('rongin-settings')||'{}');}catch(e){return{};}})());
+const TITLES={dash:['Dashboard','Welcome back — here is your shop at a glance.'],orders:['Orders','Confirm, ship and deliver customer orders.'],products:['Products','Add, edit and manage your catalogue.'],pos:['POS Connect','Sync with Super Shop POS software.'],settings:['Settings','Delivery, WhatsApp and backup.']};
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('p-'+p).classList.add('on');
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+ $('pageTitle').textContent=TITLES[p][0];$('pageSub').textContent=TITLES[p][1];renderAll();}
+const pillCls=s=>({'New Order':'new','Confirmed':'conf','Shipped':'ship','Delivered':'del','Cancelled':'can'}[s]||'new');
+function orderDate(o){const d=new Date(o.date);return isNaN(d)?null:d;}
+function renderDash(){
+ const orders=getOrders(),today=new Date().toDateString();
+ $('sToday').textContent=orders.filter(o=>{const d=orderDate(o);return d&&d.toDateString()===today;}).length;
+ $('sSales').textContent=tk(orders.filter(o=>['Confirmed','Shipped','Delivered'].includes(o.status)).reduce((s,o)=>s+(+o.total||0),0));
+ const pend=orders.filter(o=>o.status==='New Order').length;
+ $('sPending').textContent=pend;
+ const nb=$('navNew');nb.style.display=pend?'':'none';nb.textContent=pend;
+ const low=PRODUCTS.filter(p=>(p.stock||0)<=5);
+ $('sLow').textContent=low.length;
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+  const sum=orders.filter(o=>o.status!=='Cancelled'&&orderDate(o)&&orderDate(o).toDateString()===d.toDateString()).reduce((s,o)=>s+(+o.total||0),0);
+  days.push({label:d.toLocaleDateString('en-GB',{weekday:'short'}),sum});}
+ const mx=Math.max(1,...days.map(d=>d.sum));
+ $('chart').innerHTML=days.map(d=>'<div class="bar" title="'+tk(d.sum)+'" style="height:'+Math.max(4,Math.round(d.sum/mx*100))+'%"><span>'+d.label+'</span></div>').join('');
+ $('recentOrders').innerHTML=orders.length?'<table><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr>'
+  +orders.slice(0,5).map(o=>'<tr><td><b>'+esc(o.no||'')+'</b><br><small>'+esc(o.date||'')+'</small></td><td>'+esc(o.name)+'<br><small>'+esc(o.phone)+'</small></td><td>'+tk(o.total)+'</td><td><span class="pill '+pillCls(o.status)+'">'+esc(o.status)+'</span></td></tr>').join('')+'</table>'
+  :'<div class="empty">No orders yet.</div>';
+ $('lowList').innerHTML=low.length?'<table><tr><th>Product</th><th>Stock</th><th></th></tr>'
+  +low.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="low">'+(p.stock||0)+'</td><td><button class="btn sm ghost" onclick="openProduct('+p.id+')">Restock</button></td></tr>').join('')+'</table>'
+  :'<div class="empty">✅ All products have healthy stock.</div>';
+}
+function renderOrders(){
+ const q=($('oSearch').value||'').toLowerCase(),f=$('oFilter').value;
+ const orders=getOrders();
+ const rows=orders.map((o,i)=>({o,i})).filter(({o})=>(!f||o.status===f)&&(!q||JSON.stringify(o).toLowerCase().includes(q)));
+ $('orderTable').innerHTML=rows.length?'<table><tr><th>Order / Date</th><th>Customer</th><th class="hideM">Items</th><th>Total</th><th>Status</th><th></th></tr>'
+  +rows.map(({o,i})=>'<tr><td><b>'+esc(o.no||'')+'</b><br><small>'+esc(o.date||'')+'</small></td>'
+   +'<td>'+esc(o.name)+'<br><small>'+esc(o.phone)+'<br>'+esc(o.addr||'')+'</small></td>'
+   +'<td class="hideM">'+esc(o.itemsText||'')+(o.note?'<br><small>📝 '+esc(o.note)+'</small>':'')+'</td>'
+   +'<td><b>'+tk(o.total)+'</b><br><small>'+esc(o.area||'')+'</small></td>'
+   +'<td><select style="width:auto;padding:7px 9px" onchange="setStatus('+i+',this.value)">'
+   +['New Order','Confirmed','Shipped','Delivered','Cancelled'].map(s=>'<option '+(o.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td>'
+   +'<td style="white-space:nowrap"><button class="btn sm ghost" onclick="invoice('+i+')">🧾 Invoice</button> '
+   +'<a class="btn sm ghost" target="_blank" href="https://wa.me/88'+esc(String(o.phone||'').replace(/\D/g,''))+'">💬</a> '
+   +'<button class="btn sm danger" onclick="deleteOrder('+i+')">🗑</button></td></tr>').join('')+'</table>'
+  :'<div class="empty">No orders found.</div>';
+}
+function setStatus(i,s){const o=getOrders();if(o[i]){o[i].status=s;setOrders(o);renderAll();toast('Order status: '+s);}}
+function deleteOrder(i){if(!confirm('Delete this order permanently?'))return;const o=getOrders();o.splice(i,1);setOrders(o);renderAll();toast('Order deleted.');}
+function invoice(i){const o=getOrders()[i];if(!o)return;
+ const items=(o.items||[]).map((it,n)=>'<tr><td>'+(n+1)+'</td><td>'+esc(it.name)+(it.size?' ('+esc(it.size)+')':'')+'</td><td>'+it.qty+'</td><td>'+tk(it.price)+'</td><td>'+tk(it.price*it.qty)+'</td></tr>').join('');
+ $('invoice').innerHTML='<div style="display:flex;justify-content:space-between;border-bottom:3px solid #7a103f;padding-bottom:14px"><div><h1 style="color:#7a103f">Rongin Fashion</h1><p>Dhaka, Bangladesh · WhatsApp: '+esc(getSettings().wa)+'</p></div><div style="text-align:right"><h2>INVOICE</h2><p>'+esc(o.no||'')+'<br>'+esc(o.date||'')+'</p></div></div>'
+ +'<p style="margin:18px 0"><b>Customer:</b> '+esc(o.name)+'<br><b>Phone:</b> '+esc(o.phone)+'<br><b>Address:</b> '+esc(o.addr||'')+'</p>'
+ +'<table style="width:100%;border-collapse:collapse"><tr><th align="left">#</th><th align="left">Item</th><th align="left">Qty</th><th align="left">Price</th><th align="left">Total</th></tr>'+items+'</table>'
+ +'<div style="text-align:right;margin-top:16px"><p>Subtotal: '+tk(o.sub)+'</p><p>Delivery: '+(o.del?tk(o.del):'Free')+'</p><h3>Grand Total (COD): '+tk(o.total)+'</h3></div>'
+ +'<p style="margin-top:30px;color:#666">Thank you for shopping with Rongin Fashion. 7-day size exchange available.</p>';
+ window.print();}
+function renderProducts(){
+ const q=($('pSearch').value||'').toLowerCase(),c=$('pCat').value;
+ const rows=PRODUCTS.filter(p=>(!c||p.cat===c)&&(!q||p.name.toLowerCase().includes(q)));
+ $('productTable').innerHTML=rows.length?'<table><tr><th>Product</th><th class="hideM">Category</th><th>Price</th><th>Stock</th><th></th></tr>'
+  +rows.map(p=>'<tr><td><div style="display:flex;gap:12px;align-items:center"><img class="pimg" src="'+esc(p.img||'')+'" onerror="this.style.visibility=\'hidden\'"><div><b>'+esc(p.name)+'</b><br><small style="color:var(--mut)">SKU RF-'+String(p.id).padStart(4,'0')+' · '+(p.sizes||[]).join(', ')+'</small></div></div></td>'
+   +'<td class="hideM" style="text-transform:capitalize">'+esc(p.cat)+'</td>'
+   +'<td><b>'+tk(p.price)+'</b>'+(p.old?'<br><small style="text-decoration:line-through;color:var(--mut)">'+tk(p.old)+'</small>':'')+'</td>'
+   +'<td class="'+((p.stock||0)<=5?'low':'')+'">'+(p.stock||0)+'</td>'
+   +'<td style="white-space:nowrap"><button class="btn sm ghost" onclick="openProduct('+p.id+')">✏️ Edit</button> <button class="btn sm danger" onclick="deleteProduct('+p.id+')">🗑</button></td></tr>').join('')+'</table>'
+  :'<div class="empty">No products found.</div>';
+}
+function openProduct(id){const p=id?PRODUCTS.find(x=>x.id===id):null;
+ $('pModalTitle').textContent=p?'Edit Product':'Add Product';
+ $('f-id').value=p?p.id:'';$('f-name').value=p?p.name:'';$('f-cat').value=p?p.cat:'men';
+ $('f-price').value=p?p.price:'';$('f-old').value=p?(p.old||''):'';$('f-stock').value=p?(p.stock||0):10;
+ $('f-sizes').value=p?(p.sizes||[]).join(','):'M,L,XL';$('f-img').value=p?(p.img||''):'';$('f-desc').value=p?(p.desc||''):'';
+ previewImg();$('pModal').classList.add('open');}
+function closeProduct(){$('pModal').classList.remove('open');}
+function previewImg(){const v=$('f-img').value.trim(),im=$('f-preview');im.style.display=v?'block':'none';if(v)im.src=v;}
+$('f-img').addEventListener('input',previewImg);
+$('pModal').addEventListener('click',e=>{if(e.target.id==='pModal')closeProduct();});
+function saveProduct(){const name=$('f-name').value.trim(),price=+$('f-price').value;
+ if(name.length<2||!(price>0)){toast('Enter a product name and a valid price.');return;}
+ const data={name,cat:$('f-cat').value,price,old:+$('f-old').value||0,stock:Math.max(0,+$('f-stock').value||0),
+  sizes:$('f-sizes').value.split(',').map(x=>x.trim()).filter(Boolean),img:$('f-img').value.trim()||'img-cloth-tee.jpg',desc:$('f-desc').value.trim()||name};
+ const id=$('f-id').value;
+ if(id){Object.assign(PRODUCTS.find(x=>x.id==id),data);toast('Product updated: '+name);}
+ else{PRODUCTS.unshift(Object.assign({id:PRODUCTS.reduce((m,p)=>Math.max(m,p.id),0)+1,emoji:'👕',rate:4.8,fabric:'—',fit:'Regular Fit',colors:['#e0218a','#16121f']},data));toast('New product added: '+name);}
+ saveProducts();closeProduct();renderAll();}
+function deleteProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!confirm('Delete "'+(p?p.name:'')+'" permanently?'))return;
+ PRODUCTS=PRODUCTS.filter(x=>x.id!==id);saveProducts();renderAll();toast('Product deleted.');}
+function posDownload(name,data){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function posStatus(m){$('posStatus').textContent=m;toast(m);}
+const posProduct=p=>({sku:'RF-'+String(p.id).padStart(4,'0'),id:p.id,name:p.name,price:p.price,oldPrice:p.old||null,stock:p.stock,category:p.cat,unit:'pcs',sizes:p.sizes||[],image:p.img||''});
+const posOrder=o=>({orderNo:o.no,date:o.date,source:'Rongin Fashion Website',customer:{name:o.name,phone:o.phone,address:o.addr},area:o.area,items:(o.items||[]).map(i=>({name:i.name,size:i.size||'',qty:i.qty,price:i.price,total:i.price*i.qty})),subtotal:o.sub,deliveryCharge:o.del,total:o.total,payment:'COD',status:o.status,note:o.note||''});
+function posExportProducts(){posDownload('rongin-products-pos.json',{source:'Rongin Fashion Website',exportedAt:new Date().toISOString(),products:PRODUCTS.map(posProduct)});posStatus('Products exported for POS ('+PRODUCTS.length+' items).');}
+function posExportOrders(){const o=getOrders();posDownload('rongin-orders-pos.json',{source:'Rongin Fashion Website',exportedAt:new Date().toISOString(),orders:o.map(posOrder)});posStatus('Orders exported for POS ('+o.length+' orders).');}
+function posReadFile(input,cb){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result));}catch(e){posStatus('Invalid JSON file.');}};r.readAsText(f);input.value='';}
+function posImportStock(input){posReadFile(input,data=>{const list=Array.isArray(data)?data:(data.products||data.stock||[]);let n=0;
+ list.forEach(x=>{const p=PRODUCTS.find(y=>y.id===x.id||('RF-'+String(y.id).padStart(4,'0'))===x.sku||y.name===x.name);if(p&&x.stock!=null){p.stock=Math.max(0,+x.stock||0);n++;}});
+ saveProducts();renderAll();posStatus('Stock synced from POS for '+n+' products.');});}
+function posImportProducts(input){posReadFile(input,data=>{const list=Array.isArray(data)?data:(data.products||[]);let n=0;
+ list.forEach(x=>{if(!x.name||!x.price)return;const ex=PRODUCTS.find(y=>y.id===x.id||y.name===x.name);
+  if(ex){ex.price=+x.price;if(x.stock!=null)ex.stock=+x.stock;n++;}
+  else{PRODUCTS.push({id:Math.max(0,...PRODUCTS.map(y=>y.id))+1,name:x.name,desc:x.desc||'',price:+x.price,old:x.oldPrice||0,cat:x.category||'men',rate:4.8,img:x.image||'img-cloth-tee.jpg',fabric:'',fit:'',colors:[],sizes:x.sizes||['M','L','XL'],stock:x.stock!=null?+x.stock:10});n++;}});
+ saveProducts();renderAll();posStatus('Imported '+n+' products from POS.');});}
+function posShowPayload(){const o=getOrders();if(o.length)$('posPayload').value=JSON.stringify(posOrder(o[0]),null,2);}
+function posCopyPayload(){posShowPayload();const e=$('posPayload');if(!e.value){posStatus('No order yet.');return;}e.select();if(navigator.clipboard)navigator.clipboard.writeText(e.value);posStatus('POS payload copied.');}
+function renderSettings(){const s=getSettings();$('setDelIn').value=s.delIn;$('setDelOut').value=s.delOut;$('setFree').value=s.free;$('setWA').value=s.wa;}
+function saveSettings(){const s={delIn:Math.max(0,+$('setDelIn').value||0),delOut:Math.max(0,+$('setDelOut').value||0),
+ free:Math.max(0,+$('setFree').value||0),wa:$('setWA').value.replace(/\D/g,'')||SET_DEF.wa};
+ localStorage.setItem('rongin-settings',JSON.stringify(s));toast('Settings saved — live on the website.');}
+function backup(){posDownload('rongin-fashion-backup.json',{exportedAt:new Date().toISOString(),products:PRODUCTS,orders:getOrders(),settings:getSettings()});toast('Backup downloaded.');}
+function restore(input){posReadFile(input,data=>{if(!data||!Array.isArray(data.products)){toast('Invalid backup file.');return;}
+ PRODUCTS=data.products;saveProducts();if(Array.isArray(data.orders))setOrders(data.orders);
+ if(data.settings)localStorage.setItem('rongin-settings',JSON.stringify(data.settings));
+ renderAll();toast('Backup restored.');});}
+function renderAll(){renderDash();renderOrders();renderProducts();renderSettings();posShowPayload();}
+renderAll();
+</script></body></html>
